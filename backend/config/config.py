@@ -23,8 +23,10 @@ class Config:
     JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "super-jwt-secret-key")
 
     DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
-
-    if DATABASE_URL.startswith("postgres://"):
+    if not DATABASE_URL:
+        default_db_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "agroai.db")
+        DATABASE_URL = f"sqlite:///{default_db_path}"
+    elif DATABASE_URL.startswith("postgres://"):
         DATABASE_URL = DATABASE_URL.replace(
             "postgres://",
             "postgresql://",
