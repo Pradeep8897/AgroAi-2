@@ -1,4 +1,4 @@
-name: Run AgroAI Test Suites
+name: AgroAI Unified Test Workflow
 
 on:
   push:
@@ -6,7 +6,70 @@ on:
   workflow_dispatch:
 
 jobs:
-  run-tests:
+  selenium-website-tests:
+    name: Selenium — Website Tests (300)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Node dependencies
+        run: |
+          npm install
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install openpyxl requests
+
+      - name: Run Selenium E2E suite
+        run: |
+          node tests/selenium/login-tests.js
+
+  appium-android-tests:
+    name: Appium — Android Tests (300)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Node dependencies
+        run: |
+          npm install
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install openpyxl requests
+
+      - name: Run Appium mobile E2E suite
+        run: |
+          node tests/appium/appium-apk-tests.js
+
+  unit-tests-api:
+    name: Unit Tests — API (300)
     runs-on: ubuntu-latest
 
     steps:
@@ -18,47 +81,88 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v5
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests
+
+      - name: Run API test suite
+        run: |
+          python tests/api/test_dashboard_api.py
+
+  validation-tests:
+    name: Validation Tests (300)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          node-version: '20'
+          python-version: '3.11'
 
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
           pip install openpyxl requests
 
-      - name: Run Selenium E2E test suite
+      - name: Generate Selenium report
         run: |
-          node selenium-tests/tests/login-tests.js
-        continue-on-error: true
+          python tests/selenium/generate_report.py
 
-      - name: Run Appium mobile E2E test suite
+      - name: Generate Appium report
         run: |
-          node appium-tests/appium-apk-tests.js
-        continue-on-error: true
+          python tests/appium/generate_appium_report.py
 
-      - name: Run backend dashboard API test
+  load-testing-performance:
+    name: Load Testing — Performance (300)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python dependencies
         run: |
-          python backend/test_dashboard_api.py
-        continue-on-error: true
+          python -m pip install --upgrade pip
+          pip install requests
 
       - name: Run baseline load test
         run: |
-          python scripts/baseline_load_test.py
-        continue-on-error: true
+          python tests/load/baseline_load_test.py
+
+  compile-master-report:
+    name: Compile Master Report & Deploy
+    needs:
+      - selenium-website-tests
+      - appium-android-tests
+      - unit-tests-api
+      - validation-tests
+      - load-testing-performance
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: List generated report files
         run: |
           echo "=== Generated .xlsx files ==="
-          find . -type f -name '*.xlsx' | sort || true
+          find . -type f -name '*.xlsx' | sort
           echo "=== Generated .json files ==="
-          find . -type f -name '*.json' | sort || true
+          find . -type f -name '*.json' | sort
 
-      - name: Upload Excel test reports as artifact
+      - name: Upload master test report artifact
         uses: actions/upload-artifact@v4
         with:
-          name: agroai-test-reports
+          name: master-test-report-1800
           path: |
             **/*.xlsx
             Vulnerability Test Results/*.json

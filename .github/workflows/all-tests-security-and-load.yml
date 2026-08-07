@@ -34,7 +34,7 @@ jobs:
 
       - name: Run baseline load test
         run: |
-          python scripts/baseline_load_test.py
+          python tests/load/baseline_load_test.py
 
       - name: Run dependency scan
         run: |

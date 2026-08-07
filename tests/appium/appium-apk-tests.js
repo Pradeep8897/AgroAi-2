@@ -2,7 +2,7 @@
  * =====================================================================================
  * AgroAI Mobile App - Appium E2E Automation Test Suite & Excel Report Generator
  * =====================================================================================
- * File Path: appium-tests/appium-apk-tests.js
+ * File Path: tests/appium/appium-apk-tests.js
  * App Package: com.agroai.app
  * APK Target: AgroAI-SmartFarming.apk (Android Capacitor WebView App)
  * Automation Driver: Appium 2.x / UiAutomator2 Engine

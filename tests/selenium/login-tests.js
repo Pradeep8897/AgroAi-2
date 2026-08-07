@@ -2,7 +2,7 @@
  * =====================================================================================
  * AgroAI Web Frontend - Selenium E2E Test Suite & Automated Report Generator
  * =====================================================================================
- * File Path: selenium-tests/tests/login-tests.js
+ * File Path: tests/selenium/login-tests.js
  * Project: AgroAI Smart Farming Platform
  * Description: End-to-End (E2E) Selenium automation test suite covering authentication,
  *              login workflows, UI components, Smart Farming AI, AGMARKNET Mandi rates,
