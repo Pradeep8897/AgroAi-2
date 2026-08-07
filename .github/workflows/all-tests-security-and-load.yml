@@ -36,6 +36,11 @@ jobs:
         run: |
           python scripts/baseline_load_test.py
 
+      - name: Run dependency scan
+        run: |
+          python -m pip install pip-audit
+          pip-audit -r backend/requirements.txt || true
+
       - name: Create report directory summary
         run: |
           mkdir -p artifacts
@@ -47,6 +52,7 @@ jobs:
         with:
           name: all-test-reports
           path: |
-            artifacts/
-            Vulnerability Test Results/
+            Vulnerability Test Results/*.xlsx
+            Vulnerability Test Results/*.md
+            Vulnerability Test Results/*.json
           if-no-files-found: warn

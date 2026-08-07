@@ -1,0 +1,48 @@
+name: Security Review
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  security-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install pip-audit
+
+      - name: Detect backend technology
+        run: |
+          if [ -d backend ]; then echo "backend=flask" >> "$GITHUB_ENV"; fi
+
+      - name: Run SAST-style checks
+        run: |
+          python scripts/security_report.py
+
+      - name: Run dependency scan
+        run: |
+          pip-audit -r backend/requirements.txt || true
+
+      - name: Generate GitHub summary
+        run: |
+          echo "## Security review summary" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Backend detected: ${backend:-unknown}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Reports generated under Vulnerability Test Results" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-reports
+          path: |
+            Vulnerability Test Results/

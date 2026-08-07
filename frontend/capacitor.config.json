@@ -1,0 +1,9 @@
+{
+  "appId": "com.agroai.app",
+  "appName": "AgroAI Smart Farming",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  }
+}
