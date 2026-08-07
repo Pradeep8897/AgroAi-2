@@ -150,12 +150,30 @@ with app.app_context():
             print(f"  [OK] Price: {crop}")
     db.session.commit()
 
-    # ── Prediction History & Devices for farmer ───────────────────
+    # ── Seed default API user for GitHub Action tests ───────────────
     farmer = User.query.filter_by(email="pradeep@example.com").first()
-    if farmer:
-        farmer.role = 'admin'
+    if not farmer:
+        farmer = User(
+            name='Pradeep Kumar',
+            email='pradeep@example.com',
+            phone='6305302731',
+            password='password123',
+            role='admin'
+        )
+        db.session.add(farmer)
         db.session.commit()
-        print(f"  [OK] Admin role assigned to {farmer.email}")
+        print("  + Created default API user: pradeep@example.com")
+    else:
+        if farmer.role != 'admin':
+            farmer.role = 'admin'
+            db.session.commit()
+            print(f"  [OK] Promoted {farmer.email} to admin")
+        else:
+            print(f"  [OK] Default API user exists: {farmer.email}")
+
+    # ── Prediction History & Devices for farmer ───────────────────
+    if farmer:
+        print(f"  [OK] Using seeded farmer user: {farmer.email}")
         # Predictions
         preds_data = [
             ("leaf_tomato_01.jpg", "Tomato Late Blight",  0.91,
