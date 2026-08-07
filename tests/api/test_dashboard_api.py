@@ -2,17 +2,18 @@ import requests
 
 base_url = "http://localhost:5000"
 
-print("Logging in...")
-login_res = requests.post(f"{base_url}/api/auth/login", json={
-    "email": "pradeep@example.com",
-    "password": "password123"
-})
+print("Using guest login for API tests...")
+login_res = requests.post(f"{base_url}/api/auth/guest-login", json={})
 
 if login_res.status_code != 200:
-    print(f"Login failed! Status: {login_res.status_code}, Body: {login_res.text}")
+    print(f"Guest login failed! Status: {login_res.status_code}, Body: {login_res.text}")
     exit(1)
 
 token = login_res.json().get("access_token")
+if not token:
+    print(f"Guest login response missing access token: {login_res.text}")
+    exit(1)
+
 print(f"Token: {token[:30]}...")
 
 headers = {
